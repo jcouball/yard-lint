@@ -1,3 +1,6 @@
+## Unreleased
+- **[Bugfix]** `Tags/TagSeparator` and `Tags/TagGroupSeparator` no longer report methods defined with `module_function`. `module_function` makes YARD register one definition twice - as a public class method and as a private instance method - and builds one half of the pair with `CodeObjects::Base#copy_to`, which assigns `Docstring#to_raw` of the original. That reconstruction preserves content but not layout: it strips the blank lines between tags, rewrites `@param name [Type]` as `@param [Type] name`, and folds in tags inherited from the enclosing namespace, so a correctly separated docstring was reported as `description -> api, api -> param, param -> return` - an offense against text no one wrote, at a location whose real comment is correct. Every `module_function` method in a project was flagged. Both validators now lint the half whose docstring YARD read from source and skip its rebuilt twin, so a genuinely unseparated `module_function` method is still reported, exactly once. All three forms (`module_function` as a switch, `module_function :name`, and `module_function def name`) are covered.
+
 ## 1.11.0 (2026-08-11)
 - [Maintenance] Re-release of `1.10.3` as `1.11.0` due to new features being present.
 
